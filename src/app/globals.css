@@ -175,3 +175,16 @@ body {
 }
 
 /* (Duplicate definitions removed) */
+/* === Mobile Navigation Enhancements === */
+@keyframes fadeSlideDown { from { opacity:0; transform:translateY(-6px); } to { opacity:1; transform:translateY(0); } }
+.mobile-nav-panel { animation: fadeSlideDown .25s ease; }
+.no-scroll { overflow: hidden; }
+
+/* Improve small screen spacing for cards & container */
+@media (max-width: 480px) {
+  .container-page { padding-left:1rem; padding-right:1rem; }
+  .card-base { padding:1rem; }
+  .heading-xl { font-size:1.9rem; }
+  .heading-lg { font-size:1.6rem; }
+  .heading-md { font-size:1.3rem; }
+}
