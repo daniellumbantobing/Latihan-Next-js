@@ -1,6 +1,6 @@
 let posts = [
-    {id:1,title: "Belajar SSR di Next.js", body: "Ini adalah konten post pertama"},
-    {id:2,title: "Apa itu ISR?", body: "ISR adalah kombinasi static dan regenerasi otomatis."}
+    {id:1,title: "Belajar SSR di Next.js", body: "Ini adalah konten post pertama", createdby : "daniellumbantobing05@gmail.com"},
+    {id:2,title: "Apa itu ISR?", body: "ISR adalah kombinasi static dan regenerasi otomatis.", createdby : "daniellumbantobing05@gmail.com"}
 ];
 
 export async function GET() {

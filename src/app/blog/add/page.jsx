@@ -4,6 +4,8 @@ import axios from 'axios';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import AuthGuard from '../../../components/AuthGuard';
+import { getAuth,onAuthStateChanged  } from "firebase/auth";
+import { useEffect } from 'react';
 
 export default function AddPostPage() {
   const [title, setTitle] = useState('');
@@ -11,13 +13,34 @@ export default function AddPostPage() {
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState(null);
   const router = useRouter();
+  const [user, setUser] = useState(null);
+  const auth = getAuth();
+
+  useEffect(() => {
+    
+    const cekAuth = onAuthStateChanged(auth,async (user)=>{
+      if(user){
+        setUser(user);
+     
+      }else{
+        setLoading(false);
+        setError("User tidak terautentikasi. Silakan login kembali.");
+      }
+
+    });
+  
+      return () => {
+      cekAuth();
+    };
+
+  }, [auth]);
 
   async function handleSubmit(e) {
     e.preventDefault();
     setSubmitting(true);
     setError(null);
     try {
-      const { data } = await axios.post('/blog/api/posts', { title, body });
+      const { data } = await axios.post('/blog/api/posts', { title, body, createdby: user.email });
       if(data.success)
         router.push('/blog');
     } catch (err) {
@@ -31,7 +54,7 @@ export default function AddPostPage() {
   const disabled = submitting || !title.trim() || !body.trim();
 
   return (
-    <AuthGuard>
+    <AuthGuard>     
     <main className="container-page py-8 md:py-12">
       <div className="mb-8 flex items-center gap-2 text-xs text-foreground/50">
         <Link href="/blog" className="badge-soft">← Kembali</Link>

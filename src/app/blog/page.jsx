@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useState, useEffect, useMemo, useRef } from "react";
 import axios from "axios";
 import AuthGuard from "../../components/AuthGuard";
+import { getAuth,onAuthStateChanged  } from "firebase/auth";
 // Axios in CSR
 
 export default function BlogPage() {
@@ -15,18 +16,43 @@ export default function BlogPage() {
   const debounceRef = useRef(null);
   const [pendingDeleteId, setPendingDeleteId] = useState(null);
   const [deleting, setDeleting] = useState(false);
+  const [user, setUser] = useState(null);
+  const auth = getAuth();
 
   useEffect(() => {
+    
     let active = true;
     setLoading(true);
-    axios.get("/blog/api/posts")
-      .then(r => { if(active) setPosts(Array.isArray(r.data)?r.data:[]); })
-      .catch(err => { if(active){ console.error(err); setError("Gagal memuat data"); }})
-      .finally(() => { if(active) setLoading(false); });
-    return () => {
+    const cekAuth = onAuthStateChanged(auth,async (user)=>{
+      if(user){
+        setUser(user);
+        try {
+          const response = await axios.get("/blog/api/posts");
+          if(active){
+            let filterData= response.data.filter(post => post.createdby === user.email);
+            response.data = filterData;
+            setLoading(false);
+            setPosts(response.data);
+           
+          }
+        }catch(err){
+
+          setError(err.message);
+        }
+        finally{}
+      }else{
+        setLoading(false);
+        setError("User tidak terautentikasi. Silakan login kembali.");
+      }
+
+    });
+  
+      return () => {
       active = false;
+      cekAuth();
     };
-  }, []);
+
+  }, [auth]);
 
   const filtered = useMemo(() => {
     const term = q.trim().toLowerCase();
@@ -147,7 +173,7 @@ export default function BlogPage() {
               <div className="mt-4 flex items-center justify-between text-[11px] text-foreground/40">
                 <span>ID: {post.id}</span>
                 <div className="flex items-center gap-2">
-                  <span className="badge-soft text-foreground/60">CSR</span>
+                  <span className="badge-soft text-foreground/60">{post.createdby}</span>
                   <Link href={`blog/edit/${post.id}`} className="badge-soft hover:text-foreground" title="Edit">Edit</Link>
                   <button onClick={() => openDelete(post.id)} className="badge-soft hover:text-danger focus:outline-none" title="Hapus">Hapus</button>
                 </div>
